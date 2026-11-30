@@ -93,7 +93,9 @@ Proyectos 3 y Lenguaje 1 no paginan).
   instrucciones paso a paso aparece **únicamente** si no hay prompt disponible
   (Safari/iOS o navegadores sin esa API).
 - Si el usuario acepta, se marca `puki_app_installed=1` y el botón desaparece;
-  si rechaza, puede reintentar más tarde.
+  si rechaza, puede reintentar más tarde. Si la app se **desinstala**, en la
+  siguiente visita el navegador vuelve a ofrecer la instalación, se limpia la
+  marca vieja y el botón reaparece.
 
 ## Compartir en WhatsApp (Open Graph)
 

@@ -433,6 +433,11 @@ function setupPwa() {
   window.addEventListener('beforeinstallprompt', (event) => {
     event.preventDefault();
     deferredInstallPrompt = event;
+
+    // Si el navegador ofrece instalar, la app NO está instalada: limpia una
+    // marca vieja (por ejemplo, de una instalación que ya se desinstaló).
+    try { localStorage.removeItem(INSTALL_STORAGE_KEY); } catch (err) { /* noop */ }
+
     syncInstallButton();
   });
 
@@ -601,7 +606,7 @@ function renderSeasonGrid() {
     <button class="season-card" type="button" data-season="${t.id}"
             title="${esc(t.nombre)}" aria-label="${esc(t.nombre)}" aria-pressed="false">
       <span class="season-card__thumb">
-        <img src="${esc(t.archivo)}" alt="" loading="lazy" decoding="async" draggable="false">
+        <img src="${esc(t.archivo)}" alt="" decoding="async" draggable="false">
         <span class="season-card__check" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg>
         </span>

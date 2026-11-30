@@ -97,6 +97,8 @@ p, h1, h2, h3 { margin: 0; }
 .viewport {
   position: fixed;
   inset: 0;
+  height: 100vh;
+  height: 100dvh; /* en Android respeta la barra del navegador */
   display: grid;
   place-items: center;
   background:
@@ -107,6 +109,10 @@ p, h1, h2, h3 { margin: 0; }
   position: relative;
   width: min(100vw, calc(100vh * 16 / 9));
   height: min(100vh, calc(100vw * 9 / 16));
+  /* dvh: en móviles/tablets la barra del navegador ya no recorta el césped
+     ni el botón de instalar de la esquina inferior izquierda. */
+  width: min(100vw, calc(100dvh * 16 / 9));
+  height: min(100dvh, calc(100vw * 9 / 16));
   aspect-ratio: 16 / 9;
   overflow: hidden;
   background: #7cc9ee;
@@ -515,8 +521,9 @@ p, h1, h2, h3 { margin: 0; }
 /* Botón disparador (píldora de vidrio) */
 .season {
   position: absolute;
-  top: calc(2.4% + 3.9cqw);
-  right: 2.2%;
+  top: 2.4%;
+  left: 2.5%;
+  right: auto;
   z-index: 44;
   display: inline-flex;
   align-items: center;
@@ -598,8 +605,9 @@ p, h1, h2, h3 { margin: 0; }
 /* Panel de temporadas */
 .season-pop {
   position: absolute;
-  top: calc(2.4% + 8.5cqw);
-  right: 2.2%;
+  top: calc(2.4% + 4.9cqw);
+  left: 2.5%;
+  right: auto;
   z-index: 46;
   width: 25.5cqw;
   max-height: 70cqh;
@@ -617,7 +625,7 @@ p, h1, h2, h3 { margin: 0; }
   visibility: hidden;
   pointer-events: none;
   transform: translateY(-.8cqw) scale(.96);
-  transform-origin: 88% 0%;
+  transform-origin: 12% 0%;
   transition:
     opacity .22s ease,
     transform .3s cubic-bezier(.34, 1.56, .64, 1),
