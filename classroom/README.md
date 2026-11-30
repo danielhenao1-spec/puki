@@ -119,6 +119,8 @@ quedan intactos.
 | Guacamayos (Caracas) | `recursos/puki-fondo-classroom-guacamayos.webp` |
 | Temporada de Lluvias | `recursos/puki-fondo-classroom-lluvias.webp` |
 
+- **Por defecto:** sin preferencia guardada, el patio abre con **Día Soleado**
+  (clásico). El modo automático se activa desde el panel de temporadas.
 - **Automático por fecha:** dic → Navidad; feb → Carnaval; sep–oct → Vuelta a
   Clases; may–ago → Lluvias; ene y nov → Guacamayos; mar–abr → Soleado.
 - **Persistencia:** se guarda en `localStorage` con la clave

@@ -536,8 +536,9 @@ function leerTemporadaGuardada() {
     }
   } catch (err) { /* almacenamiento bloqueado */ }
 
-  // Primera visita: automático (fuera de fechas especiales cae en Soleado).
-  return { mode: 'auto', id: temporadaAutomatica() };
+  // Primera visita: el patio abre con el fondo clásico Soleado.
+  // El modo automático se activa desde el panel de temporadas.
+  return { mode: 'manual', id: 'soleado' };
 }
 
 /** Carga (y cachea) una imagen antes de mostrarla. */
