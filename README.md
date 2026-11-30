@@ -2,6 +2,16 @@
 
 Repositorio de aplicaciones web del **Preescolar Puki**.
 
+## Puki Playground
+
+Patio interactivo y centro de juegos del **Preescolar Puki**: un arco 3D con las materias (Matemática, Lenguaje, Proyectos y Efemérides), el umbral animado de Yellow, seis ambientes de temporada, lightbox para las prácticas y modo PWA instalable.
+
+![Puki Playground](classroom/capturas/01-patio.jpg)
+
+- [Aplicación web](classroom/index.html)
+- [Instrucciones y estructura](classroom/README.md)
+- **URL de producción:** https://puki-blue.vercel.app/classroom/
+
 ## La Cocina Mágica de Yellow
 
 PWA educativa de preescolar con dos modos: exploración de los seis grupos alimenticios y el reto del Plato Mágico. Incluye siete recetas, 28 ingredientes, videos secuenciados de Yellow detrás de la puerta, carruseles educativos, validación de recetas, sonidos, confeti y funcionamiento offline.
@@ -69,9 +79,9 @@ Aplicación interactiva para pantallas táctiles escolares. Un árbol otoñal re
 
 ## Despliegue en Vercel
 
-Los siete proyectos son sitios estáticos que no requieren compilación. El repositorio está conectado a Vercel y cada push a la rama `main` actualiza el despliegue automáticamente.
+Los ocho proyectos son sitios estáticos que no requieren compilación. El repositorio está conectado a Vercel y cada push a la rama `main` actualiza el despliegue automáticamente.
 
-La configuración compartida de Vercel está en [vercel.json](vercel.json). La Cocina Mágica y Día Mundial de la Amabilidad añaden cabeceras específicas para sus service workers y manifests; sus recursos de desarrollo y fuentes originales se excluyen del deploy mediante [.vercelignore](.vercelignore).
+La configuración compartida de Vercel está en [vercel.json](vercel.json). La Cocina Mágica, Día Mundial de la Amabilidad y Puki Playground añaden cabeceras específicas para sus service workers y manifests; sus recursos de desarrollo y fuentes originales se excluyen del deploy mediante [.vercelignore](.vercelignore).
 
 ## Uso local
 
@@ -82,9 +92,10 @@ La configuración compartida de Vercel está en [vercel.json](vercel.json). La C
 - **El Castillo de los Sueños:** abre `castillo-de-los-suenos/index.html` o ejecuta `node servidor-local.js` dentro de `castillo-de-los-suenos/`.
 - **La Noche del Nacimiento:** abre `la-noche-del-nacimiento/index.html` o sirve la carpeta con `python -m http.server` para evitar restricciones del navegador.
 - **Día de Gracias:** abre `dia-de-gracias/index.html` en un navegador moderno.
+- **Puki Playground:** abre `classroom/index.html` o sirve la raíz del repo con `python -m http.server` (la PWA y el video necesitan servidor local o HTTPS).
 
-Las siete aplicaciones están pensadas para pantalla horizontal.
+Las ocho aplicaciones están pensadas para pantalla horizontal.
 
 ## Proyecto
 
-Preescolar Puki · Proyectos escolares **La Cocina Mágica de Yellow**, **Meet The Masters**, **Día Mundial de la Amabilidad**, **Día de la Alimentación**, **El Castillo de los Sueños**, **La Noche del Nacimiento** y **Día de Gracias**.
+Preescolar Puki · Proyectos escolares **Puki Playground**, **La Cocina Mágica de Yellow**, **Meet The Masters**, **Día Mundial de la Amabilidad**, **Día de la Alimentación**, **El Castillo de los Sueños**, **La Noche del Nacimiento** y **Día de Gracias**.

@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#ffcf3d">
+  <meta name="description" content="Puki Playground: el patio interactivo de Yellow con matemática, lenguaje, proyectos y efemérides para preescolar.">
+  <title>Puki Playground</title>
+
+  <!-- ===================================================================
+       VISTA PREVIA AL COMPARTIR (WhatsApp / Open Graph)
+       El patio se publica en /classroom/ del repo PUKI.
+       Si cambia el dominio, actualiza solo estas URLs.
+       =================================================================== -->
+  <link rel="canonical" href="https://puki-blue.vercel.app/classroom/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Puki Playground">
+  <meta property="og:locale" content="es_VE">
+  <meta property="og:title" content="Puki Playground · Aprender jugando">
+  <meta property="og:description" content="Explora el patio de Yellow: matemática, lenguaje, proyectos y efemérides para preescolar.">
+  <meta property="og:url" content="https://puki-blue.vercel.app/classroom/">
+  <meta property="og:image" content="https://puki-blue.vercel.app/classroom/recursos/icono-512x512.webp">
+  <meta property="og:image:secure_url" content="https://puki-blue.vercel.app/classroom/recursos/icono-512x512.webp">
+  <meta property="og:image:type" content="image/webp">
+  <meta property="og:image:width" content="512">
+  <meta property="og:image:height" content="512">
+  <meta property="og:image:alt" content="La casita de Puki con el cartel de Puki Playground">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Puki Playground · Aprender jugando">
+  <meta name="twitter:description" content="Explora el patio de Yellow: matemática, lenguaje, proyectos y efemérides para preescolar.">
+  <meta name="twitter:image" content="https://puki-blue.vercel.app/classroom/recursos/icono-512x512.webp">
+  <meta name="twitter:image:alt" content="La casita de Puki con el cartel de Puki Playground">
+
+  <!-- ===================================================================
+       PWA (instalación como app)
+       =================================================================== -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Puki">
+  <link rel="apple-touch-icon" sizes="192x192" href="recursos/icono-192x192.png">
+
+  <!-- Tipografía redondeada (si no hay internet, se usa la pila de respaldo del sistema) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="recursos/icono-32x32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="recursos/icono-192x192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="recursos/icono-512x512.png">
+  <link rel="shortcut icon" href="recursos/icono-32x32.png">
+</head>
+<body>
+
+  <!-- ====================== PANTALLA DE ARRANQUE ====================== -->
+  <div class="boot" id="boot" aria-hidden="true">
+    <div class="boot__inner">
+      <div class="loader__logo">Puki<span>playground</span></div>
+      <div class="loader__dots"><i></i><i></i><i></i></div>
+      <p class="loader__text">Preparando el patio…</p>
+    </div>
+  </div>
+
+  <!-- ====================== ESCENARIO 16:9 ====================== -->
+  <div class="viewport" id="viewport">
+    <main class="stage" id="stage" aria-label="Puki Playground">
+
+      <!-- ---------- VISTA A · HUB (PATIO ESCOLAR) ---------- -->
+      <section class="screen screen--hub is-active" id="viewHub" aria-label="Patio de Puki">
+
+        <!-- CAPA 1 · El umbral: Yellow se proyecta DETRÁS de la imagen, a través del hueco alpha de la casita -->
+        <div class="hub__door" id="hubDoor" aria-hidden="true">
+          <video class="hub__video" id="yellowVideo"
+                 src="recursos/yellow_default.mp4"
+                 autoplay loop muted playsinline preload="auto"
+                 disablepictureinpicture></video>
+          <div class="hub__door-light"></div>
+        </div>
+
+        <!-- Zona táctil de saludo (invisible, sobre el umbral) -->
+        <button class="door-hit" id="doorHit" type="button" aria-label="Saludar a Yellow"></button>
+
+        <!-- CAPA 2 · Escenario principal (dos capas para el crossfade de temporada) -->
+        <img class="hub__scene is-front" id="hubSceneA" src="recursos/puki-fondo-classroom.webp"
+             alt="Patio escolar de Puki con el arco de las materias y la casita de Yellow"
+             draggable="false" fetchpriority="high" decoding="async">
+        <img class="hub__scene" id="hubSceneB" src="recursos/puki-fondo-classroom.webp"
+             alt="" aria-hidden="true" draggable="false" decoding="async">
+
+        <!-- Burbuja de saludo + chispas -->
+        <div class="hello" id="helloBubble" aria-hidden="true">¡Hola!</div>
+        <div class="sparkles" id="sparkles" aria-hidden="true"></div>
+
+        <!-- CAPA 3 · Hotspots invisibles sobre los 4 bloques del arco -->
+        <nav class="arch" aria-label="Elige una materia">
+          <button class="hotspot hotspot--matematica" type="button" data-subject="matematica" aria-label="Entrar a Matemática"><span class="hotspot__glow"></span></button>
+          <button class="hotspot hotspot--lenguaje"   type="button" data-subject="lenguaje"   aria-label="Entrar a Lenguaje"><span class="hotspot__glow"></span></button>
+          <button class="hotspot hotspot--proyectos"  type="button" data-subject="proyectos"  aria-label="Entrar a Proyectos"><span class="hotspot__glow"></span></button>
+          <button class="hotspot hotspot--efemerides" type="button" data-subject="efemerides" aria-label="Entrar a Efemérides"><span class="hotspot__glow"></span></button>
+
+          <!-- Etiquetas flotantes (fuera de las siluetas recortadas) -->
+          <span class="arch-tag arch-tag--matematica" aria-hidden="true">Matemática <i>›</i></span>
+          <span class="arch-tag arch-tag--lenguaje" aria-hidden="true">Lenguaje <i>›</i></span>
+          <span class="arch-tag arch-tag--proyectos" aria-hidden="true">Proyectos <i>›</i></span>
+          <span class="arch-tag arch-tag--efemerides" aria-hidden="true">Efemérides <i>›</i></span>
+        </nav>
+
+        <!-- Botón Instalar app (solo en el patio y si no está instalada) -->
+        <button class="install" id="installBtn" type="button" title="Instalar Puki"
+                aria-label="Instalar Puki Playground" aria-hidden="true" tabindex="-1">
+          <img class="install__icon" src="recursos/icono-512x512.webp" alt="" draggable="false">
+          <span class="install__badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 4.5v10"/><path d="M8 10.5 12 14.5l4-4"/><path d="M5 18.5h14"/>
+            </svg>
+          </span>
+        </button>
+
+        <!-- Fondo para cerrar el selector de temporada -->
+        <div class="season-backdrop" id="seasonBackdrop" aria-hidden="true"></div>
+
+        <!-- Selector de temporada (arriba a la derecha) -->
+        <button class="season" id="seasonBtn" type="button"
+                aria-haspopup="dialog" aria-expanded="false" aria-controls="seasonPanel"
+                title="Cambiar el ambiente del patio">
+          <span class="season__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a9 9 0 1 0 0 18h1.4a2.2 2.2 0 0 0 0-4.4h-.9a2 2 0 0 1 0-4H16a5 5 0 0 0 5-5c0-2.8-4-4.6-9-4.6Z"/>
+              <circle cx="7.6" cy="10.2" r="1.1" fill="currentColor" stroke="none"/>
+              <circle cx="10.6" cy="6.8" r="1.1" fill="currentColor" stroke="none"/>
+              <circle cx="15.2" cy="7.3" r="1.1" fill="currentColor" stroke="none"/>
+            </svg>
+          </span>
+          <span class="season__label" id="seasonLabel">Día Soleado</span>
+          <span class="season__auto" id="seasonAutoTag" hidden>Auto</span>
+          <svg class="season__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6"/>
+          </svg>
+        </button>
+
+        <div class="season-pop" id="seasonPanel" role="dialog" aria-label="Ambiente del patio" aria-hidden="true">
+          <div class="season-pop__head">
+            <div>
+              <p class="season-pop__eyebrow">Ambiente del patio</p>
+              <h2 class="season-pop__title">Elige la temporada</h2>
+            </div>
+            <button class="season-pop__close" type="button" aria-label="Cerrar" data-season-close>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true">
+                <path d="M6 6l12 12M18 6 6 18"/>
+              </svg>
+            </button>
+          </div>
+
+          <button class="season-auto" id="seasonAuto" type="button" aria-pressed="true">
+            <span class="season-auto__switch" aria-hidden="true"><i></i></span>
+            <span class="season-auto__copy">
+              <strong>Automático</strong>
+              <small id="seasonAutoHint">Según la fecha</small>
+            </span>
+          </button>
+
+          <div class="season-grid" id="seasonGrid"></div>
+        </div>
+      </section>
+
+      <!-- ---------- VISTA B · ESTANTE DE LA MATERIA ---------- -->
+      <section class="screen screen--station" id="viewStation" aria-label="Estante de prácticas">
+        <img class="station__bg" id="stationBg" src="recursos/fondo-matematica.webp" alt="" draggable="false">
+        <div class="station__shine" aria-hidden="true"></div>
+
+        <button class="toy home" id="homeBtn" type="button" aria-label="Volver al patio">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3.4 10.7 12 3.9l8.6 6.8"/>
+            <path d="M5.6 9.8v9.3h12.8V9.8"/>
+            <path d="M9.9 19.1v-4.5a2.1 2.1 0 0 1 4.2 0v4.5"/>
+          </svg>
+          <span>Patio</span>
+        </button>
+
+        <button class="arrow arrow--prev" id="prevBtn" type="button" aria-label="Prácticas anteriores">
+          <span class="arrow__glow" aria-hidden="true"></span>
+          <span class="arrow__veil" aria-hidden="true"></span>
+        </button>
+        <button class="arrow arrow--next" id="nextBtn" type="button" aria-label="Más prácticas">
+          <span class="arrow__glow" aria-hidden="true"></span>
+          <span class="arrow__veil" aria-hidden="true"></span>
+        </button>
+
+        <!-- 3 slots (icono 3D arriba + título dentro de la píldora blanca) -->
+        <div class="slots" id="slots"></div>
+        <div class="dots" id="dots"></div>
+      </section>
+
+      <!-- ---------- CONTROLES GLOBALES FLOTANTES ---------- -->
+      <div class="hud">
+        <button class="toy hud__btn" id="fullscreenBtn" type="button" aria-pressed="false" aria-label="Pantalla completa" title="Pantalla completa">
+          <svg class="hud__icon hud__icon--expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 3.8H3.8V9"/><path d="M15 3.8h5.2V9"/><path d="M9 20.2H3.8V15"/><path d="M15 20.2h5.2V15"/>
+          </svg>
+          <svg class="hud__icon hud__icon--collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 9h5V4"/><path d="M20 9h-5V4"/><path d="M4 15h5v5"/><path d="M20 15h-5v5"/>
+          </svg>
+        </button>
+
+        <button class="toy hud__btn" id="soundBtn" type="button" aria-pressed="true" aria-label="Silenciar sonidos" title="Sonido">
+          <svg class="hud__icon hud__icon--sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4.2 9.4h3.2L12 5.5v13l-4.6-3.9H4.2z" fill="currentColor" stroke-linejoin="round"/>
+            <path d="M15.6 8.6a4.8 4.8 0 0 1 0 6.8"/>
+            <path d="M18.1 6a8.4 8.4 0 0 1 0 12"/>
+          </svg>
+          <svg class="hud__icon hud__icon--sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4.2 9.4h3.2L12 5.5v13l-4.6-3.9H4.2z" fill="currentColor" stroke-linejoin="round"/>
+            <path d="m16 9.5 4.6 5"/><path d="m20.6 9.5-4.6 5"/>
+          </svg>
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- ====================== VISTA C · LIGHTBOX FULLSCREEN ====================== -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Aventura de Puki" aria-hidden="true" tabindex="-1">
+    <iframe class="lightbox__frame" id="lightboxFrame" title="Aventura de Puki"
+            allow="autoplay; fullscreen; encrypted-media; clipboard-write; gamepad"
+            allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+
+    <div class="lightbox__loader" id="lightboxLoader">
+      <div class="loader__card">
+        <div class="loader__logo">Puki<span>playground</span></div>
+        <div class="loader__dots"><i></i><i></i><i></i></div>
+        <p class="loader__text" id="loaderText">Cargando la aventura…</p>
+      </div>
+    </div>
+
+    <button class="exit" id="exitBtn" type="button" aria-label="Volver al estante" title="Volver">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M10.5 5.5 4 12l6.5 6.5"/><path d="M4 12h15.5"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- ====================== AVISO "PRÓXIMAMENTE" ====================== -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <div class="toast__card">
+      <span class="toast__star" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.6l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>
+      </span>
+      <div class="toast__copy">
+        <strong>¡Muy pronto!</strong>
+        <p>¡Estamos preparando esta aventura para ti!</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================== INSTRUCCIONES DE INSTALACIÓN (fallback) ====================== -->
+  <div class="install-help" id="installHelp" role="dialog" aria-modal="true"
+       aria-labelledby="installHelpTitle" aria-hidden="true">
+    <div class="install-help__backdrop" data-install-close></div>
+
+    <div class="install-help__card">
+      <button class="install-help__close" type="button" aria-label="Cerrar" data-install-close>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
+
+      <header class="install-help__head">
+        <img class="install-help__icon" src="recursos/icono-512x512.webp" alt="" draggable="false">
+        <div>
+          <p class="install-help__eyebrow">Puki Playground</p>
+          <h2 class="install-help__title" id="installHelpTitle">Lleva el patio contigo</h2>
+          <p class="install-help__sub">Agrega Puki a tu pantalla de inicio en 3 pasos.</p>
+        </div>
+      </header>
+
+      <ol class="install-help__steps">
+        <li>
+          <span class="install-help__num" aria-hidden="true">1</span>
+          <div>
+            <strong>Abre el menú del navegador</strong>
+            <p>En Chrome toca <b>⋮</b>; en Safari, el botón <b>Compartir</b>.</p>
+          </div>
+        </li>
+        <li>
+          <span class="install-help__num" aria-hidden="true">2</span>
+          <div>
+            <strong>Busca «Instalar»</strong>
+            <p>Elige <b>Instalar aplicación</b> o <b>Añadir a pantalla de inicio</b>.</p>
+          </div>
+        </li>
+        <li>
+          <span class="install-help__num" aria-hidden="true">3</span>
+          <div>
+            <strong>Confirma</strong>
+            <p>El icono de Puki aparecerá junto a tus aplicaciones.</p>
+          </div>
+        </li>
+      </ol>
+
+      <div class="install-help__platforms" aria-hidden="true">
+        <span><b>Chrome</b> · menú ⋮</span>
+        <span><b>Safari</b> · Compartir</span>
+        <span><b>iPad / iPhone</b> · Añadir a inicio</span>
+      </div>
+
+      <button class="toy install-help__ok" type="button" data-install-close>¡Entendido!</button>
+    </div>
+  </div>
+
+  <!-- ====================== AVISO DE ROTACIÓN (tablet en vertical) ====================== -->
+  <div class="rotate-hint" aria-hidden="true">
+    <div class="rotate-hint__card">
+      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="12" y="21" width="40" height="26" rx="5"/>
+        <path d="M24 53h16"/>
+      </svg>
+      <p>Gira la pantalla para jugar</p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
