@@ -270,7 +270,22 @@ const Sound = (() => {
     soon()  { tone(466.16, { to: 392, dur: 0.16, type: 'triangle', gain: 0.045 }); tone(392, { to: 329.63, dur: 0.22, type: 'triangle', gain: 0.035, delay: 0.12 }); },
     hello() { [659.25, 987.77, 1318.51].forEach((f, i) => tone(f, { dur: 0.18, gain: 0.045, delay: i * 0.07 })); },
     chime() { tone(880, { dur: 0.12, gain: 0.045 }); tone(1174.66, { dur: 0.18, gain: 0.04, delay: 0.09 }); },
-    swipe() { tone(320, { to: 620, dur: 0.14, gain: 0.03 }); }
+    swipe() { tone(320, { to: 620, dur: 0.14, gain: 0.03 }); },
+    // Calendario: tonos sintetizados, sin archivos externos.
+    calendarMonth() {
+      tone(392, { to: 523.25, dur: 0.14, type: 'triangle', gain: 0.045 });
+      tone(523.25, { dur: 0.13, gain: 0.028, delay: 0.045 });
+    },
+    calendarWeekday() {
+      tone(587.33, { dur: 0.13, type: 'sine', gain: 0.045 });
+      tone(880, { dur: 0.1, type: 'sine', gain: 0.022, delay: 0.03 });
+    },
+    calendarDay() {
+      tone(880, { to: 1046.5, dur: 0.08, type: 'triangle', gain: 0.035 });
+    },
+    calendarChime() {
+      [659.25, 987.77].forEach((f, i) => tone(f, { dur: 0.18, gain: 0.042, delay: i * 0.09 }));
+    }
   };
 })();
 
@@ -785,18 +800,18 @@ const CALENDARIO = {
     { id: 'domingo', es: 'Domingo', en: 'Sunday', audio: null }
   ],
   months: [
-    { id: 'enero', es: 'Enero', en: 'January', audio: null },
-    { id: 'febrero', es: 'Febrero', en: 'February', audio: null },
-    { id: 'marzo', es: 'Marzo', en: 'March', audio: null },
-    { id: 'abril', es: 'Abril', en: 'April', audio: null },
-    { id: 'mayo', es: 'Mayo', en: 'May', audio: null },
-    { id: 'junio', es: 'Junio', en: 'June', audio: null },
-    { id: 'julio', es: 'Julio', en: 'July', audio: null },
-    { id: 'agosto', es: 'Agosto', en: 'August', audio: null },
-    { id: 'septiembre', es: 'Septiembre', en: 'September', audio: null },
-    { id: 'octubre', es: 'Octubre', en: 'October', audio: null },
-    { id: 'noviembre', es: 'Noviembre', en: 'November', audio: null },
-    { id: 'diciembre', es: 'Diciembre', en: 'December', audio: null }
+    { id: 'enero', es: 'Enero', en: 'January', icon: '🎆', audio: null },
+    { id: 'febrero', es: 'Febrero', en: 'February', icon: '🎭', audio: null },
+    { id: 'marzo', es: 'Marzo', en: 'March', icon: '🌱', audio: null },
+    { id: 'abril', es: 'Abril', en: 'April', icon: '🐣', audio: null },
+    { id: 'mayo', es: 'Mayo', en: 'May', icon: '🌸', audio: null },
+    { id: 'junio', es: 'Junio', en: 'June', icon: '☀️', audio: null },
+    { id: 'julio', es: 'Julio', en: 'July', icon: '🎓', audio: null },
+    { id: 'agosto', es: 'Agosto', en: 'August', icon: '🏖️', audio: null },
+    { id: 'septiembre', es: 'Septiembre', en: 'September', icon: '🎒', audio: null },
+    { id: 'octubre', es: 'Octubre', en: 'October', icon: '🍂', audio: null },
+    { id: 'noviembre', es: 'Noviembre', en: 'November', icon: '🦃', audio: null },
+    { id: 'diciembre', es: 'Diciembre', en: 'December', icon: '🎄', audio: null }
   ],
   i18n: {
     es: {
@@ -861,6 +876,13 @@ function resetCalendarToday() {
   calendarState.selected = { ...today };
 }
 
+/** Sincroniza el día de la semana con la fecha seleccionada. */
+function syncCalendarWeekday() {
+  const year = new Date().getFullYear();
+  const date = new Date(year, calendarState.selected.month, calendarState.selected.day);
+  calendarState.selected.weekday = (date.getDay() + 6) % 7;
+}
+
 function formatearFechaCorta(lang, date = new Date()) {
   try {
     const fmt = new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : 'es-ES', {
@@ -911,16 +933,45 @@ function renderCalendar() {
     <button class="${chipClass(index === sel.month, index === today.month)}"
             type="button" data-cal-kind="month" data-cal-index="${index}"
             aria-label="${esc(ariaWithToday(item[lang], index === today.month))}"
-            aria-pressed="${index === sel.month}">${esc(item[lang])}</button>`).join('');
+            aria-pressed="${index === sel.month}">
+      <span class="cal-chip__emoji" aria-hidden="true">${item.icon}</span>
+      <span class="cal-chip__name">${esc(item[lang])}</span>
+    </button>`).join('');
 
-  calDays.innerHTML = Array.from({ length: 31 }, (_, index) => {
-    const number = index + 1;
-    const ariaLabel = number === today.day ? `${number} (${todayWord})` : String(number);
-    return `
-    <button class="${chipClass(number === sel.day, number === today.day)}"
-            type="button" data-cal-kind="date" data-cal-index="${index}"
-            aria-pressed="${number === sel.day}" aria-label="${ariaLabel}">${number}</button>`;
-  }).join('');
+  const year = new Date().getFullYear();
+  const daysInMonth = new Date(year, sel.month + 1, 0).getDate();
+
+  // Si el día seleccionado ya no existe en este mes, ajusta al último válido.
+  if (sel.day > daysInMonth) {
+    sel.day = daysInMonth;
+    syncCalendarWeekday();
+  }
+
+  const firstWeekday = (new Date(year, sel.month, 1).getDay() + 6) % 7; // 0 = lunes
+  const isTodayMonth = sel.month === today.month;
+  const dayCells = [];
+
+  // Celdas vacías para que el día 1 caiga bajo su columna real.
+  for (let i = 0; i < firstWeekday; i += 1) {
+    dayCells.push('<span class="cal-day-empty" aria-hidden="true"></span>');
+  }
+
+  for (let day = 1; day <= daysInMonth; day += 1) {
+    const isSelected = day === sel.day;
+    const isToday = isTodayMonth && day === today.day;
+    const ariaLabel = isToday ? `${day} (${todayWord})` : String(day);
+    dayCells.push(`
+      <button class="${chipClass(isSelected, isToday)}" type="button"
+              data-cal-kind="date" data-cal-day="${day}"
+              aria-pressed="${isSelected}" aria-label="${ariaLabel}">${day}</button>`);
+  }
+
+  // Rejilla estable de 6 filas × 7 columnas.
+  while (dayCells.length < 42) {
+    dayCells.push('<span class="cal-day-empty" aria-hidden="true"></span>');
+  }
+
+  calDays.innerHTML = dayCells.join('');
 
   calSentence.textContent = t.sentence(
     CALENDARIO.weekdays[sel.weekday][lang],
@@ -952,6 +1003,7 @@ function setCalendarLang(lang) {
 
   calendarState.lang = lang;
   try { localStorage.setItem(CALENDAR_LANG_KEY, lang); } catch (err) { /* noop */ }
+  Sound.calendarChime();
   renderCalendar();
 }
 
@@ -1004,6 +1056,7 @@ function setupCalendar() {
 
   calTodayBtn.addEventListener('click', () => {
     resetCalendarToday();
+    Sound.calendarChime();
     renderCalendar();
   });
 
@@ -1019,21 +1072,45 @@ function setupCalendar() {
     if (!chip) return;
 
     const kind = chip.dataset.calKind;
-    const index = Number(chip.dataset.calIndex);
-    if (!Number.isInteger(index)) return;
+    let focusSelector = '';
 
-    if (kind === 'weekday') calendarState.selected.weekday = index;
-    else if (kind === 'month') calendarState.selected.month = index;
-    else if (kind === 'date') calendarState.selected.day = index + 1;
-    else return;
+    if (kind === 'weekday') {
+      const index = Number(chip.dataset.calIndex);
+      if (!Number.isInteger(index)) return;
+      calendarState.selected.weekday = index;
+      focusSelector = `.cal-chip[data-cal-kind="weekday"][data-cal-index="${index}"]`;
+      Sound.calendarWeekday();
+    } else if (kind === 'month') {
+      const index = Number(chip.dataset.calIndex);
+      if (!Number.isInteger(index)) return;
+
+      const year = new Date().getFullYear();
+      const daysInMonth = new Date(year, index + 1, 0).getDate();
+
+      calendarState.selected.month = index;
+      calendarState.selected.day = Math.min(calendarState.selected.day, daysInMonth);
+      syncCalendarWeekday();
+
+      focusSelector = `.cal-chip[data-cal-kind="month"][data-cal-index="${index}"]`;
+      Sound.calendarMonth();
+    } else if (kind === 'date') {
+      const day = Number(chip.dataset.calDay);
+      if (!Number.isInteger(day)) return;
+
+      calendarState.selected.day = day;
+      syncCalendarWeekday();
+
+      focusSelector = `.cal-chip[data-cal-kind="date"][data-cal-day="${day}"]`;
+      Sound.calendarDay();
+    } else {
+      return;
+    }
 
     const viaKeyboard = event.detail === 0;
     renderCalendar();
 
     if (viaKeyboard) {
-      const same = viewCalendar.querySelector(
-        `.cal-chip[data-cal-kind="${kind}"][data-cal-index="${index}"]`
-      );
+      const same = viewCalendar.querySelector(focusSelector);
       if (same) same.focus({ preventScroll: true });
     }
   });

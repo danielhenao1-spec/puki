@@ -85,7 +85,7 @@ Proyectos 3 y Lenguaje 1 no paginan).
 - `sw.js` precarga el patio (fondos de temporada, fondo del calendario, iconos,
   video y app) y sirve
   los estáticos desde caché con refresco en segundo plano. Si se cambia el
-  contenido, sube `CACHE_NAME` (`puki-patio-v8`) para invalidar la caché anterior.
+  contenido, sube `CACHE_NAME` (`puki-patio-v9`) para invalidar la caché anterior.
 - El botón de instalar aparece **sólo en el patio** y si `estaInstalada()` es
   `false`. Se oculta al entrar a una materia, al abrir el lightbox y para
   siempre cuando se instala.
@@ -138,19 +138,29 @@ quedan intactos.
 
 La píldora **Calendario** del patio abre una vista con el fondo
 `recursos/fondo-calendario.webp` (registrado en el Service Worker). No lleva
-título superior grande y no reproduce audio en esta versión.
+título superior grande; los sonidos de interacción son sintetizados con WebAudio
+(sin archivos externos) y respetan el botón global de silencio.
 
 ![Calendario bilingüe](capturas/10-calendario.jpg)
 
 - Selector **ES / EN** persistido en `localStorage` (`puki_calendar_lang`).
-- Detecta el día de hoy con `new Date()` al abrir y resalta día de la semana,
-  mes y número del día (anillo dorado + estrella).
-- Tres zonas táctiles: 7 días, 12 meses (6×2) y 31 números; cualquier ficha se
-  puede seleccionar y la frase se actualiza:
+- De arriba a abajo: **meses** (2×6, tinte cálido y un emoji por mes), **días de
+  la semana** (1×7, tinte celeste, encabezados de columna) y **días reales**
+  (6×7, fichas blancas alineadas bajo su columna).
+- Alineación real de calendario con `new Date(año, mes, 1)` y
+  `new Date(año, mes + 1, 0)`: el 1 cae bajo su día de la semana y los meses
+  muestran 28/29/30/31 días; las celdas vacías iniciales son invisibles.
+- Al cambiar de mes se ajusta el día si excede el total y se sincroniza el día
+  de la semana; al tocar un número también se recalcula el día de la semana.
+  Tocar un día de la semana lo resalta para la práctica oral.
+- Frase dinámica:
   - ES: `Hoy es Miércoles, 2 de Diciembre`
   - EN: `Today is Wednesday, December 2`
 - Botón **Hoy/Today** para volver a la fecha real; **Patio/Playground** para
   regresar al patio.
+- Sonidos: mes (pop cálido), día de la semana (tono medio), número (blip) y
+  **Hoy/idioma** (acorde ascendente de dos notas), todos con WebAudio y
+  silenciados por el control global.
 - Datos en `CALENDARIO` (días y meses con campo `audio: null`) preparados para
   conectar locuciones en el futuro sin reescribir la vista.
 

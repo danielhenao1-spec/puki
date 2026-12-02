@@ -1444,35 +1444,67 @@ p, h1, h2, h3 { margin: 0; }
   display: grid;
 }
 
-.cal-weekdays {
-  top: 22.5%;
-  grid-template-columns: repeat(7, 1fr);
-  gap: .95cqw;
-}
-
-.cal-weekdays .cal-chip {
-  height: 7.4cqh;
-  font-size: 1.28cqw;
-}
-
+/* Zona 1 · Meses del año (2 filas × 6), tinte cálido */
 .cal-months {
-  top: 32.8%;
+  top: 21.4%;
   grid-template-columns: repeat(6, 1fr);
-  grid-template-rows: repeat(2, 6.3cqh);
-  gap: .9cqh .9cqw;
+  grid-template-rows: repeat(2, 5.8cqh);
+  gap: .75cqh .85cqw;
 }
 
-.cal-months .cal-chip { font-size: 1.16cqw; }
+.cal-months .cal-chip {
+  gap: .42cqw;
+  padding: 0 .4cqw;
+  font-size: 1.06cqw;
+  background: linear-gradient(180deg, #fffaf0 0%, #ffe9c7 100%);
+  border-color: rgba(255, 194, 126, .75);
+  color: #7a4a12;
+}
 
-.cal-days {
-  top: 49.5%;
-  bottom: 8.2%;
+.cal-months .cal-chip:not(.is-selected):hover { background: #fffdf7; }
+
+.cal-chip__emoji {
+  flex: 0 0 auto;
+  font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+  font-size: 1.5cqw;
+  line-height: 1;
+}
+
+/* Zona 2 · Días de la semana (encabezados de columna), tinte celeste */
+.cal-weekdays {
+  top: 35.9%;
   grid-template-columns: repeat(7, 1fr);
-  grid-template-rows: repeat(5, 1fr);
   gap: .85cqw;
 }
 
-.cal-days .cal-chip { font-size: 2.05cqw; }
+.cal-weekdays .cal-chip {
+  height: 7cqh;
+  font-size: 1.26cqw;
+  background: linear-gradient(180deg, #f5fcff 0%, #d9f1ff 100%);
+  border-color: rgba(125, 203, 255, .7);
+  color: #1f5f88;
+}
+
+.cal-weekdays .cal-chip:not(.is-selected):hover { background: #fff; }
+
+/* Zona 3 · Días reales del mes (6 filas × 7 columnas alineadas) */
+.cal-days {
+  top: 44.6%;
+  bottom: 8.2%;
+  grid-template-columns: repeat(7, 1fr);
+  grid-template-rows: repeat(6, 1fr);
+  gap: .7cqw .85cqw;
+}
+
+.cal-days .cal-chip {
+  font-size: 1.98cqw;
+  background: linear-gradient(180deg, #ffffff 0%, #f4fffd 100%);
+}
+
+.cal-day-empty {
+  visibility: hidden;
+  pointer-events: none;
+}
 
 /* Fichas */
 .cal-chip {
@@ -1502,9 +1534,10 @@ p, h1, h2, h3 { margin: 0; }
 }
 
 .cal-chip:hover {
-  background: #fff;
   transform: translateY(-.12cqw);
 }
+
+.cal-chip:not(.is-selected):hover { background: #fff; }
 
 .cal-chip:active { transform: scale(.96); }
 
