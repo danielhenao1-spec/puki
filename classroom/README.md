@@ -82,9 +82,10 @@ Proyectos 3 y Lenguaje 1 no paginan).
 
 - `manifest.webmanifest` declara `Puki Playground` / `Puki`, `standalone`,
   `start_url: "./"`, colores del patio e iconos 192 y 512 (PNG + WebP).
-- `sw.js` precarga el patio (fondos de temporada, iconos, video y app) y sirve
+- `sw.js` precarga el patio (fondos de temporada, fondo del calendario, iconos,
+  video y app) y sirve
   los estáticos desde caché con refresco en segundo plano. Si se cambia el
-  contenido, sube `CACHE_NAME` (`puki-patio-v5`) para invalidar la caché anterior.
+  contenido, sube `CACHE_NAME` (`puki-patio-v8`) para invalidar la caché anterior.
 - El botón de instalar aparece **sólo en el patio** y si `estaInstalada()` es
   `false`. Se oculta al entrar a una materia, al abrir el lightbox y para
   siempre cuando se instala.
@@ -107,8 +108,8 @@ si cambia el dominio o la ruta, actualiza `canonical`, `og:url`, `og:image`,
 
 ## Temporadas del patio
 
-El botón de la esquina superior derecha (píldora con la temporada activa) abre
-un panel táctil con 6 ambientes. Cambia **solo** la imagen del escenario; el
+El botón de la esquina superior izquierda, junto al de **Calendario** (píldora
+con la temporada activa), abre un panel táctil con 6 ambientes. Cambia **solo** la imagen del escenario; el
 hueco transparente de la casita, el video de Yellow y los hotspots del arco
 quedan intactos.
 
@@ -132,6 +133,26 @@ quedan intactos.
   se precargan en segundo plano y el Service Worker las cachea.
 - Las 6 imágenes comparten exactamente el mismo hueco alpha (45,6–55,7 % x,
   59,9–88,7 % y) para que el video de Yellow siga viéndose por la puerta.
+
+## Calendario bilingüe de rutina diaria
+
+La píldora **Calendario** del patio abre una vista con el fondo
+`recursos/fondo-calendario.webp` (registrado en el Service Worker). No lleva
+título superior grande y no reproduce audio en esta versión.
+
+![Calendario bilingüe](capturas/10-calendario.jpg)
+
+- Selector **ES / EN** persistido en `localStorage` (`puki_calendar_lang`).
+- Detecta el día de hoy con `new Date()` al abrir y resalta día de la semana,
+  mes y número del día (anillo dorado + estrella).
+- Tres zonas táctiles: 7 días, 12 meses (6×2) y 31 números; cualquier ficha se
+  puede seleccionar y la frase se actualiza:
+  - ES: `Hoy es Miércoles, 2 de Diciembre`
+  - EN: `Today is Wednesday, December 2`
+- Botón **Hoy/Today** para volver a la fecha real; **Patio/Playground** para
+  regresar al patio.
+- Datos en `CALENDARIO` (días y meses con campo `audio: null`) preparados para
+  conectar locuciones en el futuro sin reescribir la vista.
 
 ## Publicar en Vercel
 

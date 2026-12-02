@@ -518,13 +518,78 @@ p, h1, h2, h3 { margin: 0; }
   pointer-events: auto;
 }
 
-/* Botón disparador (píldora de vidrio) */
-.season {
+/* Accesos del patio (calendario + temporada) */
+.hub-tools {
   position: absolute;
   top: 2.4%;
   left: 2.5%;
-  right: auto;
   z-index: 44;
+  display: flex;
+  align-items: center;
+  gap: .8cqw;
+}
+
+.cal-launch {
+  display: inline-flex;
+  align-items: center;
+  gap: .55cqw;
+  height: 3.6cqw;
+  padding: 0 .85cqw 0 .85cqw;
+  border: .18cqw solid rgba(255, 255, 255, .85);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 253, 244, .95), rgba(255, 235, 170, .95));
+  color: #5b3a12;
+  font: inherit;
+  font-weight: 700;
+  font-size: 1.3cqw;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow:
+    inset 0 .1cqw 0 #fff,
+    0 .35cqw 0 rgba(180, 120, 0, .32),
+    0 .75cqw 1.4cqw rgba(20, 20, 0, .3);
+  transition:
+    transform .18s cubic-bezier(.34, 1.56, .64, 1),
+    box-shadow .18s ease,
+    background .2s ease;
+}
+
+.cal-launch:hover { transform: translateY(-.12cqw); }
+.cal-launch:active { transform: translateY(.16cqw) scale(.98); }
+.cal-launch:focus-visible { outline: .3cqw solid #fff; outline-offset: .3cqw; }
+
+.cal-launch__icon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 1.95cqw;
+  height: 1.95cqw;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #9ff4ea, #3fbfb4);
+  color: #0f5f5a;
+  box-shadow:
+    inset 0 .08cqw 0 rgba(255, 255, 255, .8),
+    0 .15cqw 0 rgba(20, 120, 110, .55);
+}
+
+.cal-launch__icon svg { width: 66%; height: 66%; }
+.cal-launch__label { line-height: 1; white-space: nowrap; }
+
+.cal-launch__date {
+  padding: .25cqw .55cqw .27cqw;
+  border-radius: 999px;
+  background: rgba(42, 157, 149, .16);
+  color: #176b66;
+  font-size: 1.02cqw;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* Botón disparador de temporada (píldora de vidrio) */
+.season {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   gap: .6cqw;
@@ -1235,6 +1300,260 @@ p, h1, h2, h3 { margin: 0; }
 }
 
 .dot:focus-visible { outline: .2cqw solid #fff; outline-offset: .2cqw; }
+
+/* =====================================================================
+   6d · VISTA · CALENDARIO BILINGÜE (sin audio)
+   ===================================================================== */
+.screen--calendar { background: #8fe0d6; }
+
+.calendar__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+.calendar__shine {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(130% 80% at 50% -12%, rgba(255, 255, 255, .18) 0%, transparent 46%),
+    radial-gradient(125% 100% at 50% 114%, rgba(0, 70, 70, .14) 0%, transparent 60%);
+}
+
+/* Controles superiores */
+.calendar__tools {
+  position: absolute;
+  top: 3%;
+  left: 2.5%;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+}
+
+.calendar__tools .home {
+  position: static;
+  left: auto;
+  top: auto;
+  z-index: auto;
+}
+
+.cal-lang {
+  display: flex;
+  align-items: center;
+  gap: .25cqw;
+  height: 3.6cqw;
+  padding: .3cqw;
+  border: .18cqw solid rgba(255, 255, 255, .85);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .72);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+  box-shadow:
+    inset 0 .08cqw 0 #fff,
+    0 .3cqw 0 rgba(20, 120, 110, .25),
+    0 .55cqw 1cqw rgba(0, 80, 80, .16);
+}
+
+.cal-lang__btn {
+  height: 100%;
+  padding: 0 1.05cqw;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #2b7a74;
+  font: inherit;
+  font-weight: 700;
+  font-size: 1.08cqw;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+}
+
+.cal-lang__btn:hover { background: rgba(255, 255, 255, .7); }
+
+.cal-lang__btn.is-active {
+  background: linear-gradient(180deg, #5fd6cc, #2a9d95);
+  color: #fff;
+  box-shadow:
+    inset 0 .08cqw 0 rgba(255, 255, 255, .55),
+    0 .18cqw 0 #197a74;
+}
+
+.cal-lang__btn:focus-visible { outline: .2cqw solid #0d5c58; outline-offset: .15cqw; }
+
+/* Frase resumen + botón Hoy */
+.cal-sentence-row {
+  position: absolute;
+  top: 10.5%;
+  left: 50%;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1cqw;
+  max-width: 88%;
+  transform: translateX(-50%);
+}
+
+.cal-sentence {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 5.6cqw;
+  padding: .8cqw 1.9cqw;
+  border: .24cqw solid #fff;
+  border-radius: 1.5cqw;
+  background: linear-gradient(180deg, #fffdf4 0%, #fff3c9 100%);
+  color: #176b66;
+  font-family: "Baloo 2", "Fredoka", "Segoe UI Rounded", system-ui, sans-serif;
+  font-size: 2.02cqw;
+  font-weight: 700;
+  line-height: 1.08;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 .1cqw 0 #fff,
+    0 .4cqw 0 #d9a300,
+    0 .75cqw 1.4cqw rgba(0, 80, 80, .2);
+}
+
+.cal-today-btn {
+  flex: 0 0 auto;
+  height: 4.2cqw;
+  padding: 0 1.4cqw;
+  gap: .45cqw;
+  font-size: 1.4cqw;
+}
+
+.cal-today-btn svg { width: 1.55cqw; height: 1.55cqw; }
+
+/* Zonas táctiles */
+.cal-weekdays,
+.cal-months,
+.cal-days {
+  position: absolute;
+  left: 13%;
+  right: 13%;
+  z-index: 10;
+  display: grid;
+}
+
+.cal-weekdays {
+  top: 22.5%;
+  grid-template-columns: repeat(7, 1fr);
+  gap: .95cqw;
+}
+
+.cal-weekdays .cal-chip {
+  height: 7.4cqh;
+  font-size: 1.28cqw;
+}
+
+.cal-months {
+  top: 32.8%;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: repeat(2, 6.3cqh);
+  gap: .9cqh .9cqw;
+}
+
+.cal-months .cal-chip { font-size: 1.16cqw; }
+
+.cal-days {
+  top: 49.5%;
+  bottom: 8.2%;
+  grid-template-columns: repeat(7, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  gap: .85cqw;
+}
+
+.cal-days .cal-chip { font-size: 2.05cqw; }
+
+/* Fichas */
+.cal-chip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: .2cqw .4cqw;
+  border: .16cqw solid rgba(255, 255, 255, .85);
+  border-radius: 1.2cqw;
+  background: linear-gradient(180deg, #ffffff 0%, #e9fffb 100%);
+  color: #1d6c68;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.04;
+  text-align: center;
+  cursor: pointer;
+  box-shadow:
+    inset 0 .08cqw 0 #fff,
+    0 .3cqw 0 rgba(18, 113, 107, .18),
+    0 .55cqw .9cqw rgba(0, 80, 80, .12);
+  transition:
+    transform .16s cubic-bezier(.34, 1.56, .64, 1),
+    box-shadow .2s ease,
+    background .2s ease,
+    color .2s ease;
+}
+
+.cal-chip:hover {
+  background: #fff;
+  transform: translateY(-.12cqw);
+}
+
+.cal-chip:active { transform: scale(.96); }
+
+.cal-chip:focus-visible {
+  outline: .22cqw solid #0d5c58;
+  outline-offset: .2cqw;
+}
+
+.cal-chip.is-selected {
+  background: linear-gradient(180deg, #5fd6cc 0%, #2a9d95 100%);
+  border-color: #bff7f1;
+  color: #fff;
+  box-shadow:
+    inset 0 .08cqw 0 rgba(255, 255, 255, .5),
+    0 .3cqw 0 #197a74,
+    0 .6cqw 1cqw rgba(0, 80, 80, .25);
+}
+
+.cal-chip.is-today {
+  box-shadow:
+    0 0 0 .2cqw #ffcf3d,
+    0 .3cqw 0 rgba(18, 113, 107, .18),
+    0 .55cqw .9cqw rgba(0, 80, 80, .12);
+}
+
+.cal-chip.is-selected.is-today {
+  box-shadow:
+    0 0 0 .2cqw #ffcf3d,
+    0 .3cqw 0 #197a74,
+    0 .6cqw 1cqw rgba(0, 80, 80, .25),
+    inset 0 .08cqw 0 rgba(255, 255, 255, .5);
+}
+
+.cal-chip.is-today::after {
+  content: "★";
+  position: absolute;
+  top: .05cqw;
+  right: .32cqw;
+  font-size: .92cqw;
+  line-height: 1;
+  color: #e79c00;
+  text-shadow: 0 .06cqw 0 #fff;
+  pointer-events: none;
+}
+
+.cal-chip.is-selected.is-today::after {
+  color: #ffe27a;
+  text-shadow: none;
+}
 
 /* =====================================================================
    7 · VISTA C · LIGHTBOX FULLSCREEN

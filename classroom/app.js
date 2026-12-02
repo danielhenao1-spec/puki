@@ -160,6 +160,19 @@ const seasonLabel   = $('#seasonLabel');
 const seasonAutoTag = $('#seasonAutoTag');
 const seasonAuto    = $('#seasonAuto');
 const seasonAutoHint = $('#seasonAutoHint');
+const calBtn        = $('#calBtn');
+const calBtnLabel   = $('#calBtnLabel');
+const calBtnDate    = $('#calBtnDate');
+const viewCalendar  = $('#viewCalendar');
+const calHomeBtn    = $('#calHomeBtn');
+const calHomeLabel  = $('#calHomeLabel');
+const calLang       = viewCalendar ? viewCalendar.querySelector('.cal-lang') : null;
+const calSentence   = $('#calSentence');
+const calTodayBtn   = $('#calTodayBtn');
+const calTodayLabel = $('#calTodayLabel');
+const calWeekdays   = $('#calWeekdays');
+const calMonths     = $('#calMonths');
+const calDays       = $('#calDays');
 const stationBg     = $('#stationBg');
 const slotsEl       = $('#slots');
 const dotsEl        = $('#dots');
@@ -755,6 +768,278 @@ function setupSeasons() {
 }
 
 /* =====================================================================
+   6e · CALENDARIO BILINGÜE DE RUTINA DIARIA (sin audio)
+   ---------------------------------------------------------------------
+   Estructura bilingüe preparada para audio futuro: cada día/mes tiene un
+   campo `audio` (hoy null). Para conectar locuciones más adelante basta
+   con rellenar esos campos y reproducirlos en `selectCalendarChip`.
+   ===================================================================== */
+const CALENDARIO = {
+  weekdays: [
+    { id: 'lunes', es: 'Lunes', en: 'Monday', audio: null },
+    { id: 'martes', es: 'Martes', en: 'Tuesday', audio: null },
+    { id: 'miercoles', es: 'Miércoles', en: 'Wednesday', audio: null },
+    { id: 'jueves', es: 'Jueves', en: 'Thursday', audio: null },
+    { id: 'viernes', es: 'Viernes', en: 'Friday', audio: null },
+    { id: 'sabado', es: 'Sábado', en: 'Saturday', audio: null },
+    { id: 'domingo', es: 'Domingo', en: 'Sunday', audio: null }
+  ],
+  months: [
+    { id: 'enero', es: 'Enero', en: 'January', audio: null },
+    { id: 'febrero', es: 'Febrero', en: 'February', audio: null },
+    { id: 'marzo', es: 'Marzo', en: 'March', audio: null },
+    { id: 'abril', es: 'Abril', en: 'April', audio: null },
+    { id: 'mayo', es: 'Mayo', en: 'May', audio: null },
+    { id: 'junio', es: 'Junio', en: 'June', audio: null },
+    { id: 'julio', es: 'Julio', en: 'July', audio: null },
+    { id: 'agosto', es: 'Agosto', en: 'August', audio: null },
+    { id: 'septiembre', es: 'Septiembre', en: 'September', audio: null },
+    { id: 'octubre', es: 'Octubre', en: 'October', audio: null },
+    { id: 'noviembre', es: 'Noviembre', en: 'November', audio: null },
+    { id: 'diciembre', es: 'Diciembre', en: 'December', audio: null }
+  ],
+  i18n: {
+    es: {
+      locale: 'es-ES',
+      sentence: (weekday, day, month) => `Hoy es ${weekday}, ${day} de ${month}`,
+      ui: {
+        calendar: 'Calendario',
+        openCalendar: 'Abrir el calendario',
+        patio: 'Patio',
+        patioAria: 'Volver al patio',
+        today: 'Hoy',
+        todayAria: 'Volver al día de hoy',
+        weekdays: 'Días de la semana',
+        months: 'Meses del año',
+        days: 'Días del mes',
+        viewAria: 'Calendario de rutina diaria'
+      }
+    },
+    en: {
+      locale: 'en-US',
+      sentence: (weekday, day, month) => `Today is ${weekday}, ${month} ${day}`,
+      ui: {
+        calendar: 'Calendar',
+        openCalendar: 'Open the calendar',
+        patio: 'Playground',
+        patioAria: 'Back to the playground',
+        today: 'Today',
+        todayAria: 'Back to today',
+        weekdays: 'Days of the week',
+        months: 'Months of the year',
+        days: 'Days of the month',
+        viewAria: 'Daily routine calendar'
+      }
+    }
+  }
+};
+
+const CALENDAR_LANG_KEY = 'puki_calendar_lang';
+
+const calendarState = {
+  lang: 'es',
+  today: { weekday: 0, month: 0, day: 1 },
+  selected: { weekday: 0, month: 0, day: 1 }
+};
+
+function leerIdiomaCalendario() {
+  try {
+    const saved = localStorage.getItem(CALENDAR_LANG_KEY);
+    if (saved === 'es' || saved === 'en') return saved;
+  } catch (err) { /* almacenamiento bloqueado */ }
+  return 'es';
+}
+
+function resetCalendarToday() {
+  const now = new Date();
+  const today = {
+    weekday: (now.getDay() + 6) % 7, // 0 = lunes
+    month: now.getMonth(),
+    day: now.getDate()
+  };
+  calendarState.today = { ...today };
+  calendarState.selected = { ...today };
+}
+
+function formatearFechaCorta(lang, date = new Date()) {
+  try {
+    const fmt = new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : 'es-ES', {
+      day: 'numeric',
+      month: 'short'
+    });
+    return fmt.format(date).replace('.', '').replace(',', '');
+  } catch (err) {
+    return `${date.getDate()}/${date.getMonth() + 1}`;
+  }
+}
+
+function updateHubCalendarButton() {
+  if (!calBtn || !calBtnLabel || !calBtnDate) return;
+
+  const t = CALENDARIO.i18n[calendarState.lang];
+  calBtnLabel.textContent = t.ui.calendar;
+  calBtnDate.textContent = formatearFechaCorta(calendarState.lang);
+  calBtn.setAttribute('aria-label', t.ui.openCalendar);
+  calBtn.title = `${t.ui.calendar} · ${t.ui.openCalendar}`;
+}
+
+function renderCalendar() {
+  if (!calWeekdays || !calMonths || !calDays) return;
+
+  const lang = calendarState.lang;
+  const t = CALENDARIO.i18n[lang];
+  const sel = calendarState.selected;
+  const today = calendarState.today;
+
+  const chipClass = (selected, isToday) => {
+    let cls = 'cal-chip';
+    if (selected) cls += ' is-selected';
+    if (isToday) cls += ' is-today';
+    return cls;
+  };
+
+  const todayWord = lang === 'es' ? 'hoy' : 'today';
+  const ariaWithToday = (label, isToday) => `${label}${isToday ? ` (${todayWord})` : ''}`;
+
+  calWeekdays.innerHTML = CALENDARIO.weekdays.map((item, index) => `
+    <button class="${chipClass(index === sel.weekday, index === today.weekday)}"
+            type="button" data-cal-kind="weekday" data-cal-index="${index}"
+            aria-label="${esc(ariaWithToday(item[lang], index === today.weekday))}"
+            aria-pressed="${index === sel.weekday}">${esc(item[lang])}</button>`).join('');
+
+  calMonths.innerHTML = CALENDARIO.months.map((item, index) => `
+    <button class="${chipClass(index === sel.month, index === today.month)}"
+            type="button" data-cal-kind="month" data-cal-index="${index}"
+            aria-label="${esc(ariaWithToday(item[lang], index === today.month))}"
+            aria-pressed="${index === sel.month}">${esc(item[lang])}</button>`).join('');
+
+  calDays.innerHTML = Array.from({ length: 31 }, (_, index) => {
+    const number = index + 1;
+    const ariaLabel = number === today.day ? `${number} (${todayWord})` : String(number);
+    return `
+    <button class="${chipClass(number === sel.day, number === today.day)}"
+            type="button" data-cal-kind="date" data-cal-index="${index}"
+            aria-pressed="${number === sel.day}" aria-label="${ariaLabel}">${number}</button>`;
+  }).join('');
+
+  calSentence.textContent = t.sentence(
+    CALENDARIO.weekdays[sel.weekday][lang],
+    sel.day,
+    CALENDARIO.months[sel.month][lang]
+  );
+
+  calWeekdays.setAttribute('aria-label', t.ui.weekdays);
+  calMonths.setAttribute('aria-label', t.ui.months);
+  calDays.setAttribute('aria-label', t.ui.days);
+  viewCalendar.setAttribute('aria-label', t.ui.viewAria);
+
+  calHomeLabel.textContent = t.ui.patio;
+  calHomeBtn.setAttribute('aria-label', t.ui.patioAria);
+  calTodayLabel.textContent = t.ui.today;
+  calTodayBtn.setAttribute('aria-label', t.ui.todayAria);
+
+  viewCalendar.querySelectorAll('.cal-lang__btn').forEach((btn) => {
+    const active = btn.dataset.lang === lang;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+
+  updateHubCalendarButton();
+}
+
+function setCalendarLang(lang) {
+  if (!CALENDARIO.i18n[lang] || lang === calendarState.lang) return;
+
+  calendarState.lang = lang;
+  try { localStorage.setItem(CALENDAR_LANG_KEY, lang); } catch (err) { /* noop */ }
+  renderCalendar();
+}
+
+async function openCalendar() {
+  if (state.moving || state.view !== 'hub') return;
+
+  state.moving = true;
+  closeSeasonPanel();
+  pauseYellow();
+
+  resetCalendarToday();
+  renderCalendar();
+
+  viewHub.classList.remove('is-active');
+  viewCalendar.classList.add('is-active');
+  state.view = 'calendar';
+  document.body.dataset.view = 'calendar';
+  syncInstallButton();
+
+  await wait(520);
+  state.moving = false;
+}
+
+async function closeCalendar() {
+  if (state.moving || state.view !== 'calendar') return;
+
+  state.moving = true;
+
+  viewCalendar.classList.remove('is-active');
+  viewHub.classList.add('is-active');
+  state.view = 'hub';
+  document.body.dataset.view = 'hub';
+  syncInstallButton();
+  playYellow();
+  updateHubCalendarButton();
+
+  await wait(520);
+  state.moving = false;
+}
+
+function setupCalendar() {
+  if (!calBtn || !viewCalendar) return;
+
+  calendarState.lang = leerIdiomaCalendario();
+  resetCalendarToday();
+  renderCalendar();
+
+  calBtn.addEventListener('click', openCalendar);
+  calHomeBtn.addEventListener('click', closeCalendar);
+
+  calTodayBtn.addEventListener('click', () => {
+    resetCalendarToday();
+    renderCalendar();
+  });
+
+  if (calLang) {
+    calLang.addEventListener('click', (event) => {
+      const btn = event.target.closest('[data-lang]');
+      if (btn) setCalendarLang(btn.dataset.lang);
+    });
+  }
+
+  viewCalendar.addEventListener('click', (event) => {
+    const chip = event.target.closest('.cal-chip');
+    if (!chip) return;
+
+    const kind = chip.dataset.calKind;
+    const index = Number(chip.dataset.calIndex);
+    if (!Number.isInteger(index)) return;
+
+    if (kind === 'weekday') calendarState.selected.weekday = index;
+    else if (kind === 'month') calendarState.selected.month = index;
+    else if (kind === 'date') calendarState.selected.day = index + 1;
+    else return;
+
+    const viaKeyboard = event.detail === 0;
+    renderCalendar();
+
+    if (viaKeyboard) {
+      const same = viewCalendar.querySelector(
+        `.cal-chip[data-cal-kind="${kind}"][data-cal-index="${index}"]`
+      );
+      if (same) same.focus({ preventScroll: true });
+    }
+  });
+}
+
+/* =====================================================================
    7 · SLOTS DEL ESTANTE
    ===================================================================== */
 
@@ -1276,6 +1561,12 @@ function init() {
         return;
       }
 
+      if (state.view === 'calendar') {
+        event.preventDefault();
+        closeCalendar();
+        return;
+      }
+
       if (state.lightboxOpen) {
         event.preventDefault();
         closeLightbox();
@@ -1313,6 +1604,7 @@ function init() {
     }
 
     if (state.view === 'hub') playYellow();
+    updateHubCalendarButton();
 
     if (seasonMode === 'auto') {
       const auto = temporadaAutomatica();
@@ -1339,6 +1631,7 @@ function init() {
 
   /* --- Arranque --- */
   setupSeasons();
+  setupCalendar();
   setupPwa();
   playYellow();
   hideBootSoon();
@@ -1375,6 +1668,7 @@ function preloadAssets() {
     subject.practicas.forEach((p) => urls.push(p.icono));
   });
   TEMPORADAS.forEach((t) => urls.push(t.archivo));
+  urls.push('recursos/fondo-calendario.webp');
 
   const run = () => {
     urls.forEach((url) => {
