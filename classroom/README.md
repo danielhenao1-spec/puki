@@ -6,9 +6,11 @@ pizarra interactiva o tablet Android en horizontal.
 ## Archivos
 
 ```
-index.html           · estructura de las 3 vistas (Patio · Estante · Lightbox)
+index.html           · estructura de las 4 vistas (Patio · Estante · Calendario · Lightbox)
 styles.css           · estilos, calibración de coordenadas y micro-interacciones
 app.js               · catálogo, estados, sonidos, lightbox, instalación
+version-checker.js   · detector reutilizable de nuevas versiones (aviso + recarga)
+version.json         · versión activa publicada (sin caché)
 manifest.webmanifest · datos de la app instalable (PWA)
 sw.js                · Service Worker (caché del patio para uso sin internet)
 recursos/            · arte, iconos, video y iconos de la app
@@ -85,7 +87,8 @@ Proyectos 3 y Lenguaje 1 no paginan).
 - `sw.js` precarga el patio (fondos de temporada, fondo del calendario, iconos,
   video y app) y sirve
   los estáticos desde caché con refresco en segundo plano. Si se cambia el
-  contenido, sube `CACHE_NAME` (`puki-patio-v9`) para invalidar la caché anterior.
+  contenido, sube `CACHE_NAME` (`puki-patio-v10`) y la `version` de
+  `version.json` para invalidar caché y avisar a las apps abiertas.
 - El botón de instalar aparece **sólo en el patio** y si `estaInstalada()` es
   `false`. Se oculta al entrar a una materia, al abrir el lightbox y para
   siempre cuando se instala.
@@ -163,6 +166,30 @@ título superior grande; los sonidos de interacción son sintetizados con WebAud
   silenciados por el control global.
 - Datos en `CALENDARIO` (días y meses con campo `audio: null`) preparados para
   conectar locuciones en el futuro sin reescribir la vista.
+
+## Actualizaciones automáticas de la app
+
+`version-checker.js` revisa `version.json` cada `CHECK_INTERVAL_MS` (15 s en
+pruebas; para producción se puede subir a `180000` o `300000`). Al iniciar
+guarda la versión activa en `localStorage` (`puki_active_version`) y, si la
+versión remota cambia, muestra un aviso no modal con **Recargar** y **Ahora no**.
+No recarga por su cuenta ni interrumpe la actividad.
+
+- La versión descartada se guarda en `puki_update_dismissed`; no vuelve a
+  molestar por esa misma versión, pero sí por una nueva.
+- **Recargar** actualiza el Service Worker, envía `SKIP_WAITING` si hay un worker
+  esperando y recarga al recibir `controllerchange` (con recarga normal como
+  respaldo).
+- `version.json` se sirve con `Cache-Control: no-store` y el Service Worker lo
+  excluye de la caché; el chequeo añade además un parámetro anti-caché.
+- Si la pestaña está oculta no se consulta; al volver a ser visible se revisa
+  de inmediato.
+
+Para probar un ciclo: cambiar `version` en `version.json`, esperar el intervalo
+(o ejecutar `PukiVersionChecker.checkNow()` en la consola) y ver el aviso.
+Después subir `CACHE_NAME` y la versión al publicar.
+
+![Aviso de nueva versión](capturas/11-actualizacion.jpg)
 
 ## Publicar en Vercel
 

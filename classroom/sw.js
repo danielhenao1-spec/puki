@@ -10,7 +10,7 @@
    - Terceros (apps del lightbox, Google Fonts) ... no se interceptan.
    ===================================================================== */
 
-const CACHE_NAME = 'puki-patio-v9';
+const CACHE_NAME = 'puki-patio-v10';
 
 /* Recursos principales del patio (se cachean al instalar). */
 const CORE_ASSETS = [
@@ -18,6 +18,7 @@ const CORE_ASSETS = [
   './index.html',
   './styles.css',
   './app.js',
+  './version-checker.js',
   './manifest.webmanifest',
 
   './recursos/puki-fondo-classroom.webp',
@@ -91,6 +92,14 @@ self.addEventListener('fetch', (event) => {
   // No interceptar iframes de las prácticas ni tipografías externas.
   if (url.origin !== self.location.origin) return;
 
+  // version.json siempre va a la red y nunca se cachea.
+  if (url.pathname.endsWith('/version.json')) {
+    event.respondWith(
+      fetch(request, { cache: 'no-store' }).catch(() => Response.error())
+    );
+    return;
+  }
+
   // Navegación: red primero para recibir actualizaciones; si falla, caché.
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
@@ -124,4 +133,11 @@ self.addEventListener('fetch', (event) => {
 
     return cached || (await network) || Response.error();
   })());
+});
+
+/* ------------------------------ MESSAGE ------------------------------ */
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
