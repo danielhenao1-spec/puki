@@ -10,7 +10,7 @@
    - Terceros (apps del lightbox, Google Fonts) ... no se interceptan.
    ===================================================================== */
 
-const CACHE_NAME = 'puki-patio-v12';
+const CACHE_NAME = 'puki-patio-v13';
 
 /* Recursos principales del patio (se cachean al instalar). */
 const CORE_ASSETS = [
@@ -18,7 +18,9 @@ const CORE_ASSETS = [
   './index.html',
   './styles.css',
   './app.js',
-  './version-checker.js',
+  './version-config.js',
+  '../lib/version-checker/version-checker.js',
+  '../lib/version-checker/version-checker.css',
   './manifest.webmanifest',
 
   './recursos/puki-fondo-classroom.webp',

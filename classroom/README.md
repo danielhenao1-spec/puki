@@ -9,7 +9,7 @@ pizarra interactiva o tablet Android en horizontal.
 index.html           · estructura de las 4 vistas (Patio · Estante · Calendario · Lightbox)
 styles.css           · estilos, calibración de coordenadas y micro-interacciones
 app.js               · catálogo, estados, sonidos, lightbox, instalación
-version-checker.js   · detector reutilizable de nuevas versiones (aviso + recarga)
+version-config.js    · configuración del detector compartido de versiones
 version.json         · versión activa publicada (sin caché)
 manifest.webmanifest · datos de la app instalable (PWA)
 sw.js                · Service Worker (caché del patio para uso sin internet)
@@ -87,7 +87,7 @@ Proyectos 3 y Lenguaje 1 no paginan).
 - `sw.js` precarga el patio (fondos de temporada, fondo del calendario, iconos,
   video y app) y sirve
   los estáticos desde caché con refresco en segundo plano. Si se cambia el
-  contenido, sube `CACHE_NAME` (`puki-patio-v12`) y la `version` de
+  contenido, sube `CACHE_NAME` (`puki-patio-v13`) y la `version` de
   `version.json` para invalidar caché y avisar a las apps abiertas.
 - El botón de instalar aparece **sólo en el patio** y si `estaInstalada()` es
   `false`. Se oculta al entrar a una materia, al abrir el lightbox y para
@@ -169,11 +169,16 @@ título superior grande; los sonidos de interacción son sintetizados con WebAud
 
 ## Actualizaciones automáticas de la app
 
-`version-checker.js` revisa `version.json` cada `CHECK_INTERVAL_MS` (15 s en
-pruebas; para producción se puede subir a `180000` o `300000`). Al iniciar
-guarda la versión activa en `localStorage` (`puki_active_version`) y, si la
-versión remota cambia, muestra un aviso no modal con **Recargar** y **Ahora no**.
-No recarga por su cuenta ni interrumpe la actividad.
+Esta app es la primera consumidora de la librería compartida
+[`lib/version-checker`](../lib/version-checker/README.md). La lógica vive una
+sola vez en `../lib/version-checker/version-checker.js` y su CSS en
+`../lib/version-checker/version-checker.css`; cada app solo aporta su
+`version-config.js` y su `version.json`.
+
+`version-config.js` revisa `version.json` cada 15 s en pruebas (`180000` o
+`300000` en producción). Al iniciar guarda la versión activa en `localStorage`
+(`puki_active_version`) y, si la versión remota cambia, muestra un aviso no
+modal con **Recargar** y **Ahora no**. No recarga por su cuenta.
 
 - La versión descartada se guarda en `puki_update_dismissed`; no vuelve a
   molestar por esa misma versión, pero sí por una nueva.
@@ -188,6 +193,12 @@ No recarga por su cuenta ni interrumpe la actividad.
 Para probar un ciclo: cambiar `version` en `version.json`, esperar el intervalo
 (o ejecutar `PukiVersionChecker.checkNow()` en la consola) y ver el aviso.
 Después subir `CACHE_NAME` y la versión al publicar.
+
+Para incorporar la librería en otra app: incluir
+`<script src="../lib/version-checker/version-checker.js" defer></script>`,
+crear su `version-config.js` con `PukiVersionChecker.init({...})` y registrar
+el `.js`/`.css` en el `CORE_ASSETS` de su Service Worker. Opciones, API y temas
+en [`lib/version-checker/README.md`](../lib/version-checker/README.md).
 
 ![Aviso de nueva versión](capturas/11-actualizacion.jpg)
 
