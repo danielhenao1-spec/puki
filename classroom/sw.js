@@ -10,7 +10,7 @@
    - Terceros (apps del lightbox, Google Fonts) ... no se interceptan.
    ===================================================================== */
 
-const CACHE_NAME = 'puki-patio-v10';
+const CACHE_NAME = 'puki-patio-v11';
 
 /* Recursos principales del patio (se cachean al instalar). */
 const CORE_ASSETS = [

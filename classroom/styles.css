@@ -1390,7 +1390,7 @@ p, h1, h2, h3 { margin: 0; }
 /* Frase resumen + botón Hoy */
 .cal-sentence-row {
   position: absolute;
-  top: 10.5%;
+  top: 9.6%;
   left: 50%;
   z-index: 12;
   display: flex;
@@ -1405,8 +1405,8 @@ p, h1, h2, h3 { margin: 0; }
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 5.6cqw;
-  padding: .8cqw 1.9cqw;
+  min-height: 5.2cqw;
+  padding: .7cqw 1.8cqw;
   border: .24cqw solid #fff;
   border-radius: 1.5cqw;
   background: linear-gradient(180deg, #fffdf4 0%, #fff3c9 100%);
@@ -1446,10 +1446,10 @@ p, h1, h2, h3 { margin: 0; }
 
 /* Zona 1 · Meses del año (2 filas × 6), tinte cálido */
 .cal-months {
-  top: 21.4%;
+  top: 23.4%;
   grid-template-columns: repeat(6, 1fr);
-  grid-template-rows: repeat(2, 5.8cqh);
-  gap: .75cqh .85cqw;
+  grid-template-rows: repeat(2, 5.5cqh);
+  gap: 1cqh .85cqw;
 }
 
 .cal-months .cal-chip {
@@ -1472,13 +1472,13 @@ p, h1, h2, h3 { margin: 0; }
 
 /* Zona 2 · Días de la semana (encabezados de columna), tinte celeste */
 .cal-weekdays {
-  top: 35.9%;
+  top: 39%;
   grid-template-columns: repeat(7, 1fr);
   gap: .85cqw;
 }
 
 .cal-weekdays .cal-chip {
-  height: 7cqh;
+  height: 6.6cqh;
   font-size: 1.26cqw;
   background: linear-gradient(180deg, #f5fcff 0%, #d9f1ff 100%);
   border-color: rgba(125, 203, 255, .7);
@@ -1489,11 +1489,11 @@ p, h1, h2, h3 { margin: 0; }
 
 /* Zona 3 · Días reales del mes (6 filas × 7 columnas alineadas) */
 .cal-days {
-  top: 44.6%;
+  top: 49%;
   bottom: 8.2%;
   grid-template-columns: repeat(7, 1fr);
   grid-template-rows: repeat(6, 1fr);
-  gap: .7cqw .85cqw;
+  gap: .65cqw .85cqw;
 }
 
 .cal-days .cal-chip {
