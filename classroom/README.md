@@ -87,7 +87,7 @@ Proyectos 3 y Lenguaje 1 no paginan).
 - `sw.js` precarga el patio (fondos de temporada, fondo del calendario, iconos,
   video y app) y sirve
   los estáticos desde caché con refresco en segundo plano. Si se cambia el
-  contenido, sube `CACHE_NAME` (`puki-patio-v11`) y la `version` de
+  contenido, sube `CACHE_NAME` (`puki-patio-v12`) y la `version` de
   `version.json` para invalidar caché y avisar a las apps abiertas.
 - El botón de instalar aparece **sólo en el patio** y si `estaInstalada()` es
   `false`. Se oculta al entrar a una materia, al abrir el lightbox y para
