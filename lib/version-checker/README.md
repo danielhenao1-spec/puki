@@ -7,6 +7,9 @@ la actividad en curso.
 La usan todas las apps del repo desde `lib/version-checker/` y cada app solo
 aporta su `version.json` y unas líneas de configuración.
 
+> Guía paso a paso para integrarla en otra app:
+> [`INTEGRACION.md`](./INTEGRACION.md).
+
 ## Archivos
 
 ```
