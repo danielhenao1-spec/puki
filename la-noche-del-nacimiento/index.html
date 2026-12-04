@@ -244,5 +244,10 @@
   </noscript>
 
   <script src="app.js"></script>
+
+  <!-- Detector de versiones compartido (lib/version-checker/).
+       Va al final y con defer: nunca retrasa el arranque de la escena. -->
+  <script src="../lib/version-checker/version-checker.js" defer></script>
+  <script src="version-config.js" defer></script>
 </body>
 </html>

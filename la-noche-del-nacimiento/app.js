@@ -258,6 +258,7 @@
   let temporizadorAviso = null;
   let temporizadorVolumenSeguro = null;
   let temporizadorPista = null;
+  let temporizadorApagado = null;
   let ayudaOculta = false;
 
   /* ===========================================================
@@ -590,6 +591,48 @@
     notaVideo.textContent = '';
   }
 
+  /* -----------------------------------------------------------
+     El escenario deja de pintarse mientras dura la historia.
+     El modal tarda medio segundo en quedar opaco, así que el
+     escenario no se retira de golpe (se vería un salto a negro):
+     se apaga cuando la cortina ya cubre la pantalla. Mientras está
+     apagado no se componen las cinco esferas pulsantes, ni el
+     vinilo, ni el fondo ambiental: la GPU queda libre para el
+     video de la bambalina y el texto.
+     ----------------------------------------------------------- */
+  function programarApagadoEscena() {
+    window.clearTimeout(temporizadorApagado);
+    temporizadorApagado = window.setTimeout(() => {
+      if (!lightbox.classList.contains('abierto')) return;
+      document.body.classList.add('escena-apagada');
+      videoPesebre.pause();
+    }, 560);
+  }
+
+  function encenderEscena() {
+    window.clearTimeout(temporizadorApagado);
+    document.body.classList.remove('escena-apagada');
+  }
+
+  /* -----------------------------------------------------------
+     Detector de versiones (lib/version-checker, opcional).
+     Mientras la maestra narra, no consultamos ni mostramos avisos:
+     el aviso aparece al volver al árbol. Si la librería no está
+     cargada (por ejemplo al abrir la app desde un pendrive), estas
+     funciones no hacen nada.
+     ----------------------------------------------------------- */
+  function versionesPausar() {
+    const detector = window.nocheVersionChecker;
+    if (detector && typeof detector.stop === 'function') detector.stop();
+  }
+
+  function versionesReanudar() {
+    const detector = window.nocheVersionChecker;
+    if (!detector) return;
+    if (typeof detector.start === 'function') detector.start();
+    if (typeof detector.checkNow === 'function') detector.checkNow();
+  }
+
   function abrirHistoria(indice) {
     if (lightbox.classList.contains('abierto')) return;
     if (!Number.isInteger(indice) || indice < 0 || indice >= HISTORIAS.length) return;
@@ -620,11 +663,16 @@
         btnCerrar.focus({ preventScroll: true });
       }
     }, 120);
+
+    programarApagadoEscena();
+    versionesPausar();
   }
 
   function cerrarHistoria() {
     if (!lightbox.classList.contains('abierto')) return;
 
+    encenderEscena();
+    versionesReanudar();
     lightbox.classList.remove('abierto');
     lightbox.setAttribute('aria-hidden', 'true');
     lightbox.setAttribute('inert', '');
@@ -758,7 +806,9 @@
 
   function crearDestellos() {
     if (!destellos) return;
-    const cantidad = 20;
+    // Eran 20. Cada destello es una capa animada con su degradado radial;
+    // en 4K eso pesa y visualmente ocho se leen igual de bien.
+    const cantidad = 8;
 
     for (let i = 0; i < cantidad; i += 1) {
       const destello = document.createElement('span');
@@ -774,6 +824,63 @@
       destello.style.setProperty('--opacidad', (0.35 + Math.random() * 0.5).toFixed(2));
       destellos.appendChild(destello);
     }
+  }
+
+  /* -----------------------------------------------------------
+     Panel de diagnóstico (?diag=1).
+     Muestra fps reales, memoria, versión de Chromium y el estado de
+     los dos videos. Sirve para medir en la pantalla del salón en vez
+     de suponer por qué un equipo concreto se atraganta.
+     ----------------------------------------------------------- */
+  function crearPanelDiagnostico() {
+    if (parametros.get('diag') !== '1') return;
+
+    const panel = document.createElement('div');
+    panel.className = 'panel-diag';
+    panel.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(panel);
+
+    const version = (navigator.userAgent.match(/(?:Chrome|Chromium)\/(\d+)/) || [])[1] || '?';
+    const memoria = performance.memory
+      ? Math.round(performance.memory.usedJSHeapSize / 1048576) + ' / ' +
+        Math.round(performance.memory.jsHeapSizeLimit / 1048576) + ' MB'
+      : 'no disponible';
+
+    const estadoVideo = (etiqueta, video) => {
+      const fallo = video.error ? ' · ERROR ' + video.error.code : '';
+      return `${etiqueta}: ${video.paused ? 'en pausa' : 'reproduciendo'} (listo ${video.readyState}/4${fallo})`;
+    };
+
+    let cuadros = 0;
+    let referencia = performance.now();
+    let peorFps = Infinity;
+
+    const pintar = (fps) => {
+      if (fps > 0) peorFps = Math.min(peorFps, fps);
+      panel.textContent = [
+        `FPS ${fps}  ·  peor ${peorFps === Infinity ? '—' : peorFps}`,
+        `Chromium ${version} · ${navigator.hardwareConcurrency || '?'} hilos · RAM ${navigator.deviceMemory || '?'} GB`,
+        `Ventana ${window.innerWidth}x${window.innerHeight} @${window.devicePixelRatio}x`,
+        `Memoria JS ${memoria}`,
+        estadoVideo('Pesebre', videoPesebre),
+        estadoVideo('Bambalina', videoHistoria),
+        `Escena apagada: ${document.body.classList.contains('escena-apagada') ? 'sí' : 'no'}`,
+        'Abre y cierra una historia para ver la peor racha.'
+      ].join('\n');
+    };
+
+    const medir = (t) => {
+      cuadros += 1;
+      if (t - referencia >= 1000) {
+        pintar(Math.round((cuadros * 1000) / (t - referencia)));
+        cuadros = 0;
+        referencia = t;
+      }
+      requestAnimationFrame(medir);
+    };
+
+    pintar(0);
+    requestAnimationFrame(medir);
   }
 
   // --- Modo calibración ---
@@ -939,6 +1046,7 @@
     // 2. Luz, marcos y calibración
     crearDestellos();
     crearCalibracion();
+    crearPanelDiagnostico();
 
     // 3. Contenido y controles
     configurarAudio();
