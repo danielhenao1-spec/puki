@@ -79,6 +79,12 @@ const CATALOGO_PUKI = {
         url: 'https://puki-blue.vercel.app/meet-the-masters/'
       },
       {
+        id: 'meet-the-masters-carrusel',
+        titulo: 'Masters Carrusel',
+        icono: 'recursos/icon-meet-the-masters-carrusel.webp',
+        url: 'https://puki-blue.vercel.app/meet-the-masters/carrusel/'
+      },
+      {
         id: '5-sentidos',
         titulo: 'Los 5 Sentidos',
         icono: 'recursos/icon-5-sentidos.webp',
@@ -509,7 +515,7 @@ const TEMPORADAS = [
     id: 'navidad',
     nombre: 'Navidad',
     corto: 'Navidad',
-    archivo: 'recursos/puki-fondo-classroom-navidad.webp'
+    archivo: 'recursos/puki-fondo-classroom-navidad-hd.webp'
   },
   {
     id: 'clases',

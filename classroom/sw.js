@@ -10,7 +10,7 @@
    - Terceros (apps del lightbox, Google Fonts) ... no se interceptan.
    ===================================================================== */
 
-const CACHE_NAME = 'puki-patio-v13';
+const CACHE_NAME = 'puki-patio-v14';
 
 /* Recursos principales del patio (se cachean al instalar). */
 const CORE_ASSETS = [
@@ -24,7 +24,7 @@ const CORE_ASSETS = [
   './manifest.webmanifest',
 
   './recursos/puki-fondo-classroom.webp',
-  './recursos/puki-fondo-classroom-navidad.webp',
+  './recursos/puki-fondo-classroom-navidad-hd.webp',
   './recursos/puki-fondo-classroom-clases.webp',
   './recursos/puki-fondo-classroom-carnaval.webp',
   './recursos/puki-fondo-classroom-guacamayos.webp',
@@ -42,6 +42,7 @@ const CORE_ASSETS = [
   './recursos/icon-separando-en-silabas.webp',
   './recursos/icon-cocina-magica.webp',
   './recursos/icon-meet-the-masters.webp',
+  './recursos/icon-meet-the-masters-carrusel.webp',
   './recursos/icon-5-sentidos.webp',
   './recursos/icon-conociendo-los-numeros.webp',
   './recursos/icon-los-elfos-de-santa.webp',

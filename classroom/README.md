@@ -64,8 +64,8 @@ Todo está en `app.js` → `CATALOGO_PUKI`. Para activar una práctica:
 ```
 
 Las páginas del estante se calculan solas: 3 slots por página y flechas/dots
-automáticos cuando hay más de 3 prácticas (Matemática tiene 4 y Efemérides 5;
-Proyectos 3 y Lenguaje 1 no paginan).
+automáticos cuando hay más de 3 prácticas (Matemática tiene 4, Proyectos 4 y
+Efemérides 5; Lenguaje 1 no pagina).
 
 ## Interacción
 
@@ -87,7 +87,7 @@ Proyectos 3 y Lenguaje 1 no paginan).
 - `sw.js` precarga el patio (fondos de temporada, fondo del calendario, iconos,
   video y app) y sirve
   los estáticos desde caché con refresco en segundo plano. Si se cambia el
-  contenido, sube `CACHE_NAME` (`puki-patio-v13`) y la `version` de
+  contenido, sube `CACHE_NAME` (`puki-patio-v14`) y la `version` de
   `version.json` para invalidar caché y avisar a las apps abiertas.
 - El botón de instalar aparece **sólo en el patio** y si `estaInstalada()` es
   `false`. Se oculta al entrar a una materia, al abrir el lightbox y para
@@ -119,7 +119,7 @@ quedan intactos.
 | Temporada | Archivo |
 |---|---|
 | Día Soleado (clásico) | `recursos/puki-fondo-classroom.webp` |
-| Navidad | `recursos/puki-fondo-classroom-navidad.webp` |
+| Navidad | `recursos/puki-fondo-classroom-navidad-hd.webp` |
 | Vuelta a Clases | `recursos/puki-fondo-classroom-clases.webp` |
 | Carnaval | `recursos/puki-fondo-classroom-carnaval.webp` |
 | Guacamayos (Caracas) | `recursos/puki-fondo-classroom-guacamayos.webp` |
